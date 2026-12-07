@@ -1,0 +1,43 @@
+name: release-deb
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  deb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        working-directory: package/ego-browser
+        run: npm ci && npm test
+      - name: Package .deb
+        run: |
+          V=${GITHUB_REF_NAME#v}
+          R=deb-root
+          mkdir -p $R/DEBIAN $R/usr/bin $R/usr/lib/ego-browser
+          cp -r package/ego-browser/dist/out/. $R/usr/lib/ego-browser/
+          cp package/ego-browser/package.json $R/usr/lib/ego-browser/
+          chmod +x $R/usr/lib/ego-browser/index.js
+          ln -s ../lib/ego-browser/index.js $R/usr/bin/ego-browser
+          cat > $R/DEBIAN/control <<CTL
+          Package: ego-browser
+          Version: $V
+          Section: utils
+          Priority: optional
+          Architecture: all
+          Depends: nodejs (>= 22)
+          Recommends: chromium | google-chrome-stable, xclip | wl-clipboard | xsel
+          Maintainer: samueljayasingh <noreply@users.noreply.github.com>
+          Description: Unofficial Linux port of ego lite (ego-browser CLI over stock Chromium)
+          CTL
+          sed -i 's/^ *//' $R/DEBIAN/control
+          dpkg-deb --build --root-owner-group $R ego-browser_${V}_all.deb
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" ./*.deb --generate-notes
