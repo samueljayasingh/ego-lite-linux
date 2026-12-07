@@ -170,7 +170,8 @@ function createCliLog() {
 
 function isDirectCli() {
   return (
-    process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url
+    process.argv[1] &&
+    pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url
   );
 }
 
