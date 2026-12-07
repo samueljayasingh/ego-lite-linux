@@ -31,6 +31,20 @@ If no browser answers on `EGO_CHROMIUM_URL` (default `http://127.0.0.1:9222`), o
 | `EGO_CHROMIUM_BIN` | Browser binary to launch if none is running |
 | `EGO_BROWSER_STATE_DIR` | State directory (default `~/.ego-browser/state`) |
 
+## Use with Claude Code / opencode
+
+The package ships the agent skill. Copy it where your agent looks for skills, then restart the agent:
+
+```sh
+# Claude Code
+mkdir -p ~/.claude/skills && cp -r /usr/lib/ego-browser/agent-skills/ego-browser ~/.claude/skills/
+
+# opencode
+mkdir -p ~/.config/opencode/skills && cp -r /usr/lib/ego-browser/agent-skills/ego-browser ~/.config/opencode/skills/
+```
+
+The agent then runs `ego-browser` through the shell, so it needs permission to run shell commands. The skill was written for the Ego browser; features that depend on it may not work on stock Chromium (see Limitations).
+
 ## Build
 
 ```sh
