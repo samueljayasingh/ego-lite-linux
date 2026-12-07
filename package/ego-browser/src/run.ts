@@ -3,6 +3,9 @@ import {
   stdout as processStdout,
   stderr as processStderr,
 } from "node:process";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parse } from "acorn";
 
 import { formatCliLogValue } from "./format.js";
@@ -65,6 +68,12 @@ export async function runMain(options: RunMainOptions = {}) {
 
   if (argv[0] === "-h" || argv[0] === "--help") {
     write(stdout, HELP);
+    return 0;
+  }
+  if (argv[0] === "skill") {
+    // The guide is bundled next to the built CLI (dist/out/ego-browser).
+    const dir = dirname(fileURLToPath(import.meta.url));
+    write(stdout, readFileSync(join(dir, "ego-browser", "SKILL.md"), "utf8"));
     return 0;
   }
   if (argv.length > 0) {
